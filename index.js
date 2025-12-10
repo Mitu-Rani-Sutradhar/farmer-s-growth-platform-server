@@ -31,6 +31,20 @@ async function run (){
      const db = client.db('krishi_db');
      const cropsCollection = db.collection('crops');
 
+     
+        app.post('/crops', async(req, res)=>{
+        const newCrops = req.body;
+        const result = await cropsCollection.insertOne(newCrops);
+        res.send(result);
+        
+        
+     })
+
+      app.get("/crops",async(req,res)=>{
+         const result= await cropsCollection.find().toArray()
+         res.send(result);
+      })
+
      await client.db("admin").command({ ping: 1 });
      console.log("Pinged your deployment. You successfully connected to MongoDB!");
    }
@@ -44,3 +58,4 @@ run().catch(console.dir)
 app.listen(port, () => {
   console.log(`farmer growth platform is running on port ${port}`)
 })
+
