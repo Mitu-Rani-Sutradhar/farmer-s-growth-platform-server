@@ -30,20 +30,53 @@ async function run (){
 
      const db = client.db('krishi_db');
      const cropsCollection = db.collection('crops');
+     const interestsCollection = db.collection('Interests');
 
      
-        app.post('/crops', async(req, res)=>{
-        const newCrops = req.body;
-        const result = await cropsCollection.insertOne(newCrops);
-        res.send(result);
-        
-        
-     })
-
-      app.get("/crops",async(req,res)=>{
+     app.get("/crops",async(req,res)=>{
          const result= await cropsCollection.find().toArray()
          res.send(result);
-      })
+      });
+
+      app.get('/latest-crops', async(req, res) =>{
+        const cursor = cropsCollection.find().sort({created_at: -1}).limit(6);
+        const result = await cursor.toArray();
+        res.send(result);
+      });
+
+      app.get('/crops/:id', async (req, res)=>{
+        const id = req.params.id;
+        const query = { _id: new ObjectId(id)}
+        const result = await cropsCollection.findOne(query);
+        res.send(result);
+      });
+
+
+
+
+       app.get('/interests', async(req, res) =>{
+        const email = req.query.email;
+        const query = {};
+        if(email) {
+          query.user_email = email;
+        }
+        const cursor = interestsCollection.find(query);
+        const result = await cursor.toArray();
+        res.send(result);
+      });
+
+          app.post('/interests', async(req, res)=>{
+        const newInterest = req.body;
+        console.log(newInterest);
+        const result = await interestsCollection.insertOne(newInterest);
+        res.send(result);
+        })
+
+       
+
+
+
+      
 
      await client.db("admin").command({ ping: 1 });
      console.log("Pinged your deployment. You successfully connected to MongoDB!");
